@@ -1,0 +1,39 @@
+# Frontend Dockerfile
+FROM node:18-alpine
+
+# Install system dependencies
+RUN apk add --no-cache \
+    curl \
+    git \
+    python3 \
+    make \
+    g++ \
+    cairo-dev \
+    jpeg-dev \
+    pango-dev \
+    giflib-dev \
+    && npm install -g sharp-cli@^2.1.0
+
+# Set work directory
+WORKDIR /app
+
+# Copy package files only
+COPY package.json ./
+
+# Install all dependencies (will create package-lock.json)
+RUN npm install --legacy-peer-deps
+
+# Copy the rest of the application
+COPY . .
+
+# Remove duplicate frontend directory if it exists
+RUN rm -rf frontend/
+
+# Verify react-hook-form is installed
+RUN npm list react-hook-form
+
+# Expose ports
+EXPOSE 8081 19000 19001 19002
+
+# Start the app
+CMD ["npx", "expo", "start", "--web", "--port", "8081", "--host", "localhost"]
