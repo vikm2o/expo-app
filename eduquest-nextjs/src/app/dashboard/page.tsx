@@ -70,7 +70,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 mb-4">Explore fun learning games</p>
-              <Button className="w-full">Browse Games</Button>
+              <Button className="w-full" onClick={() => router.push('/games')}>Browse Games</Button>
             </CardContent>
           </Card>
 
@@ -81,7 +81,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 mb-4">Upload and analyze homework</p>
-              <Button className="w-full">Submit Homework</Button>
+              <Button className="w-full" onClick={() => router.push('/homework')}>Submit Homework</Button>
             </CardContent>
           </Card>
 
@@ -92,7 +92,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 mb-4">View points and claim rewards</p>
-              <Button className="w-full">View Rewards</Button>
+              <Button className="w-full" onClick={() => router.push('/rewards')}>View Rewards</Button>
             </CardContent>
           </Card>
 
@@ -106,6 +106,19 @@ export default function DashboardPage() {
               <Button className="w-full">View Progress</Button>
             </CardContent>
           </Card>
+
+          {user.role === 'parent' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>👨‍👩‍👧‍👦 Parent Dashboard</CardTitle>
+                <CardDescription>Monitor your children</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">View children's progress and approve rewards</p>
+                <Button className="w-full" onClick={() => router.push('/parent')}>Parent Dashboard</Button>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

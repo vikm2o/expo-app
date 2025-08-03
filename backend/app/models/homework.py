@@ -31,7 +31,7 @@ class HomeworkSubmission(Base):
     topic = Column(String, nullable=True)
     grade_level = Column(Integer, nullable=False)
     
-    homework_type = Column(Enum(HomeworkType), nullable=False)
+    homework_type = Column(Enum(HomeworkType, name='homework_type', create_type=False), nullable=False)
     
     # Content storage
     raw_text = Column(Text, nullable=True)
@@ -39,7 +39,7 @@ class HomeworkSubmission(Base):
     file_url = Column(String, nullable=True)
     
     # AI Analysis results
-    processing_status = Column(Enum(ProcessingStatus), default=ProcessingStatus.PENDING)
+    processing_status = Column(Enum(ProcessingStatus, name='processing_status', create_type=False), default=ProcessingStatus.PENDING)
     ai_analysis = Column(JSON, nullable=True)  # Structured analysis from LLM
     detected_questions = Column(JSON, nullable=True)  # Array of parsed questions
     suggested_games = Column(JSON, nullable=True)  # Array of game suggestions
@@ -53,7 +53,7 @@ class HomeworkSubmission(Base):
     
     # Relationships
     user = relationship("User", foreign_keys=[user_id], back_populates="homework_submissions")
-    teacher = relationship("User", foreign_keys=[teacher_id])
+    teacher = relationship("User", foreign_keys=[teacher_id], back_populates="teacher_homework_reviews")
     game_sessions = relationship("GameSession", back_populates="homework_submission")
     generated_questions = relationship("GeneratedQuestion", back_populates="homework_submission")
 

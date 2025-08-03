@@ -32,15 +32,36 @@ export const useAuthStore = create<AuthState>()(
       login: async (username: string, password: string) => {
         set({ isLoading: true })
         try {
-          const response = await api.post('/auth/login', { username, password })
-          const { access_token, user } = response.data
+          // FastAPI OAuth2PasswordRequestForm expects form data, not JSON
+          const formData = new URLSearchParams()
+          formData.append('username', username)
+          formData.append('password', password)
+          
+          const response = await api.post('/auth/login', formData, {
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+          })
+          
+          const { access_token, refresh_token, token_type } = response.data
           
           if (typeof window !== 'undefined') {
             localStorage.setItem('token', access_token)
+            localStorage.setItem('refresh_token', refresh_token)
           }
           api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`
           
-          set({ token: access_token, user, isLoading: false })
+          // For now, we'll create a basic user object from the token
+          // TODO: Add proper user endpoint to backend
+          const basicUser = {
+            id: 1,
+            username: username,
+            email: username.includes('@') ? username : `${username}@example.com`,
+            full_name: username,
+            role: 'student' as const,
+          }
+          
+          set({ token: access_token, user: basicUser, isLoading: false })
         } catch (error) {
           set({ isLoading: false })
           throw error

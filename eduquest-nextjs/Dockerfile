@@ -1,33 +1,48 @@
 # Next.js Dockerfile
-FROM node:18-alpine
+FROM node:18-alpine AS base
 
 # Install dependencies only when needed
+FROM base AS deps
 RUN apk add --no-cache libc6-compat
-
-# Set working directory
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
+COPY package.json ./
+# Generate package-lock.json if it doesn't exist and install dependencies
+RUN npm install --package-lock-only && npm ci
 
-# Install all dependencies (needed for build)
-RUN npm install
-
-# Copy source code
+# Rebuild the source code only when needed
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Build the application
+ENV NEXT_TELEMETRY_DISABLED 1
 RUN npm run build
 
-# Remove dev dependencies after build
-RUN npm prune --production
+# Production image, copy all the files and run next
+FROM base AS runner
+WORKDIR /app
 
-# Expose port
+ENV NODE_ENV production
+ENV NEXT_TELEMETRY_DISABLED 1
+
+# Create a non-root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copy the standalone folder
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+
+USER nextjs
+
 EXPOSE 3000
 
-# Set environment
-ENV NODE_ENV production
 ENV PORT 3000
+ENV HOSTNAME "0.0.0.0"
 
 # Start the application
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

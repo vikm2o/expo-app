@@ -26,7 +26,7 @@ class PointsHistory(Base):
     game_session_id = Column(Integer, ForeignKey("game_sessions.id"), nullable=True)
     redemption_id = Column(Integer, ForeignKey("redemptions.id"), nullable=True)
     
-    transaction_type = Column(Enum(PointTransactionType), nullable=False)
+    transaction_type = Column(Enum(PointTransactionType, name='point_transaction_type', create_type=False), nullable=False)
     points = Column(Integer, nullable=False)  # Positive for earned, negative for spent
     balance_after = Column(Integer, nullable=False)
     

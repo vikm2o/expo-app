@@ -20,7 +20,7 @@ class User(Base):
     username = Column(String, unique=True, index=True, nullable=False)
     full_name = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)
-    role = Column(Enum(UserRole), default=UserRole.STUDENT, nullable=False)
+    role = Column(String, default="student", nullable=False)
     is_active = Column(Boolean, default=True)
     is_superuser = Column(Boolean, default=False)
     avatar_url = Column(String, nullable=True)
@@ -42,10 +42,12 @@ class User(Base):
     parents = relationship("ChildParentAssociation", foreign_keys="ChildParentAssociation.child_id", back_populates="child")
     game_sessions = relationship("GameSession", back_populates="user")
     points_history = relationship("PointsHistory", back_populates="user")
-    redemptions = relationship("Redemption", back_populates="user")
+    redemptions = relationship("Redemption", foreign_keys="Redemption.user_id", back_populates="user")
+    parent_approved_redemptions = relationship("Redemption", foreign_keys="Redemption.parent_id", back_populates="parent")
     daily_streaks = relationship("DailyStreak", back_populates="user", uselist=False)
     achievements = relationship("UserAchievement", back_populates="user")
-    homework_submissions = relationship("HomeworkSubmission", back_populates="user")
+    homework_submissions = relationship("HomeworkSubmission", foreign_keys="HomeworkSubmission.user_id", back_populates="user")
+    teacher_homework_reviews = relationship("HomeworkSubmission", foreign_keys="HomeworkSubmission.teacher_id", back_populates="teacher")
 
 
 class ChildParentAssociation(Base):

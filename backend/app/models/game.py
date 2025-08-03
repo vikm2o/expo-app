@@ -29,8 +29,8 @@ class Game(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
-    game_type = Column(Enum(GameType), nullable=False)
-    subject = Column(Enum(Subject), nullable=False)
+    game_type = Column(String, nullable=False)
+    subject = Column(String, nullable=False)
     description = Column(String, nullable=False)
     min_grade = Column(Integer, default=1)
     max_grade = Column(Integer, default=12)

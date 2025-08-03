@@ -30,7 +30,7 @@ class Redemption(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     parent_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     
-    redemption_type = Column(Enum(RedemptionType), nullable=False)
+    redemption_type = Column(Enum(RedemptionType, name='redemption_type', create_type=False), nullable=False)
     points_spent = Column(Integer, nullable=False)
     
     # Cash redemption details
@@ -42,7 +42,7 @@ class Redemption(Base):
     reward_id = Column(Integer, ForeignKey("digital_rewards.id"), nullable=True)
     
     # Status tracking
-    status = Column(Enum(RedemptionStatus), default=RedemptionStatus.PENDING_APPROVAL)
+    status = Column(Enum(RedemptionStatus, name='redemption_status', create_type=False), default=RedemptionStatus.PENDING_APPROVAL)
     
     # Parent approval
     requires_approval = Column(Boolean, default=True)
@@ -62,7 +62,7 @@ class Redemption(Base):
     
     # Relationships
     user = relationship("User", foreign_keys=[user_id], back_populates="redemptions")
-    parent = relationship("User", foreign_keys=[parent_id])
+    parent = relationship("User", foreign_keys=[parent_id], back_populates="parent_approved_redemptions")
     points_history = relationship("PointsHistory", back_populates="redemption")
     digital_reward = relationship("DigitalReward", back_populates="redemptions")
 
